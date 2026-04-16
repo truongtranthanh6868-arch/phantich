@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Marketing Intelligence</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        },
+                        dark: {
+                            bg: '#0f172a',
+                            card: '#1e293b',
+                            border: '#334155'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .dark .glass {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Particle Background Canvas */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Chart container height */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 dark:bg-dark-bg dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded bg-gradient-to-br from-primary-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                        B
+                    </div>
+                    <span class="font-bold text-xl tracking-tight hidden sm:block">Bank<span
+                            class="text-primary-500">Intel</span></span>
+                </div>
+
+                <!-- Links -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview"
+                        class="text-sm font-medium hover:text-primary-500 transition-colors">Overview</a>
+                    <a href="#analysis"
+                        class="text-sm font-medium hover:text-primary-500 transition-colors">Analysis</a>
+                    <a href="#campaigns"
+                        class="text-sm font-medium hover:text-primary-500 transition-colors">Campaigns</a>
+                    <a href="#segments"
+                        class="text-sm font-medium hover:text-primary-500 transition-colors">Segments</a>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle"
+                    class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors focus:outline-none">
+                    <i class="fas fa-moon text-gray-600 dark:text-gray-300" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. HERO SECTION -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+        <!-- Background Animations -->
+        <div id="particles-js"></div>
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-[-1]">
+            <div
+                class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-blob">
+            </div>
+            <div
+                class="absolute top-[20%] right-[-10%] w-96 h-96 bg-indigo-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-blob animation-delay-2000">
+            </div>
+            <div
+                class="absolute bottom-[-20%] left-[20%] w-96 h-96 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-30 dark:opacity-20 animate-blob animation-delay-4000">
+            </div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-aos="zoom-y-out">
+            <div
+                class="inline-block mb-4 px-4 py-1.5 rounded-full border border-primary-200 dark:border-primary-900 bg-primary-50 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm font-semibold tracking-wide">
+                <i class="fas fa-chart-line mr-2"></i> Data-Driven Marketing
+            </div>
+            <h1
+                class="text-5xl lg:text-7xl font-extrabold tracking-tight mb-6 bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+                Bank Marketing <br />
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-indigo-600">Intelligence
+                    Dashboard</span>
+            </h1>
+            <p class="mt-4 text-xl text-gray-500 dark:text-gray-400 max-w-3xl mx-auto mb-10">
+                Theo dõi chuyển đổi khách hàng, tối ưu chiến dịch marketing và ra quyết định dựa trên dữ liệu. Trải
+                nghiệm giải pháp phân tích ngân hàng toàn diện.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#overview"
+                    class="px-8 py-4 bg-gradient-to-r from-primary-600 to-indigo-600 text-white rounded-full font-semibold shadow-lg hover:shadow-xl hover:scale-105 transform transition-all duration-300">
+                    Xem Dashboard <i class="fas fa-arrow-down ml-2"></i>
+                </a>
+                <a href="#analysis"
+                    class="px-8 py-4 bg-white dark:bg-dark-card text-gray-900 dark:text-white rounded-full font-semibold shadow-md border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300">
+                    Phân Tích Ngay <i class="fas fa-chart-pie ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. KPI OVERVIEW SECTION -->
+    <section id="overview" class="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- KPI 1 -->
+                <div class="p-6 rounded-2xl glass hover:-translate-y-2 transition-transform duration-300 border border-gray-100 dark:border-dark-border group"
+                    data-aos="fade-up" data-aos-delay="0">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-users text-xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Tổng khách hàng</p>
+                    <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white"><span class="counter"
+                            data-target="11162">0</span></h3>
+                    <div class="mt-2 text-xs font-medium text-green-500"><i class="fas fa-arrow-up"></i> 12% so với
+                        tháng trước</div>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="p-6 rounded-2xl glass hover:-translate-y-2 transition-transform duration-300 border border-gray-100 dark:border-dark-border group"
+                    data-aos="fade-up" data-aos-delay="100">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-green-100 dark:bg-green-900/50 flex items-center justify-center text-green-600 dark:text-green-400 mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-check-circle text-xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Tỷ lệ chuyển đổi</p>
+                    <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white"><span class="counter"
+                            data-target="11.7">0</span>%</h3>
+                    <div class="mt-2 text-xs font-medium text-green-500"><i class="fas fa-arrow-up"></i> 2.4% so với
+                        tháng trước</div>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="p-6 rounded-2xl glass hover:-translate-y-2 transition-transform duration-300 border border-gray-100 dark:border-dark-border group"
+                    data-aos="fade-up" data-aos-delay="200">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-yellow-100 dark:bg-yellow-900/50 flex items-center justify-center text-yellow-600 dark:text-yellow-400 mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-wallet text-xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Avg Balance</p>
+                    <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white">$<span class="counter"
+                            data-target="1528.5">0</span></h3>
+                    <div class="mt-2 text-xs font-medium text-red-500"><i class="fas fa-arrow-down"></i> 1.2% so với
+                        tháng trước</div>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="p-6 rounded-2xl glass hover:-translate-y-2 transition-transform duration-300 border border-gray-100 dark:border-dark-border group"
+                    data-aos="fade-up" data-aos-delay="300">
+                    <div
+                        class="w-12 h-12 rounded-lg bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-clock text-xl"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Avg Call Duration</p>
+                    <h3 class="text-3xl font-bold mt-1 text-gray-900 dark:text-white"><span class="counter"
+                            data-target="371">0</span>s</h3>
+                    <div class="mt-2 text-xs font-medium text-green-500"><i class="fas fa-arrow-up"></i> 18s so với
+                        tháng trước</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. CÂU 1 — PHÂN TÍCH KHÁCH HÀNG CHUYỂN ĐỔI -->
+    <section id="analysis" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2
+                    class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+                    Phân Tích Khách Hàng Chuyển Đổi</h2>
+                <p class="mt-4 text-gray-500 dark:text-gray-400">So sánh đặc điểm của khách hàng Deposit (Yes/No) để tìm
+                    ra chân dung khách hàng tiềm năng.</p>
+            </div>
+
+            <!-- Filters (Visual only for UI) -->
+            <div class="flex flex-wrap justify-center gap-4 mb-10" data-aos="fade-up">
+                <select
+                    class="px-4 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option>Deposit: All</option>
+                    <option>Deposit: Yes</option>
+                    <option>Deposit: No</option>
+                </select>
+                <select
+                    class="px-4 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option>Job: All</option>
+                    <option>Management</option>
+                    <option>Blue-collar</option>
+                    <option>Technician</option>
+                </select>
+                <select
+                    class="px-4 py-2 rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <option>Age Range: All</option>
+                    <option>18-30</option>
+                    <option>30-50</option>
+                    <option>50+</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Age Comparison -->
+                <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                    data-aos="fade-right">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Phân Phối Độ Tuổi</h3>
+                    <div class="chart-container">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Balance Comparison -->
+                <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                    data-aos="fade-left">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Balance Boxplot (Mô phỏng
+                        bằng Bar)</h3>
+                    <div class="chart-container">
+                        <canvas id="balanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Duration Comparison -->
+                <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                    data-aos="fade-right" data-aos-delay="100">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Thời Lượng Gọi (Duration)
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="durationChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Job Conversion Heatmap/Bar -->
+                <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                    data-aos="fade-left" data-aos-delay="100">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Tỷ lệ chuyển đổi theo nghề
+                        nghiệp (%)</h3>
+                    <div class="chart-container">
+                        <canvas id="jobChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. CÂU 2 — HIỆU QUẢ CHIẾN DỊCH -->
+    <section id="campaigns" class="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2
+                    class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+                    Campaign Performance Analytics</h2>
+                <p class="mt-4 text-gray-500 dark:text-gray-400">Phân tích yếu tố ảnh hưởng từ các chiến dịch (số lần
+                    gọi, lịch sử contact).</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Insight Cards -->
+                <div class="lg:col-span-1 space-y-6">
+                    <div class="p-6 rounded-2xl bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 border border-red-100 dark:border-red-900/30"
+                        data-aos="fade-up">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fas fa-exclamation-triangle text-red-500"></i>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Gọi quá nhiều</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Sau 3-4 lần gọi trong 1 chiến dịch, tỷ lệ
+                            chuyển đổi giảm mạnh. Không nên "spam" khách hàng.</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-100 dark:border-green-900/30"
+                        data-aos="fade-up" data-aos-delay="100">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fas fa-history text-green-500"></i>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Khách cũ tiềm năng</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Những người từng "success" ở chiến dịch
+                            trước có tỷ lệ chuyển đổi cao nhất (trên 60%).</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-100 dark:border-blue-900/30"
+                        data-aos="fade-up" data-aos-delay="200">
+                        <div class="flex items-center gap-3 mb-2">
+                            <i class="fas fa-user-plus text-blue-500"></i>
+                            <h4 class="font-bold text-gray-900 dark:text-white">Thị trường mới</h4>
+                        </div>
+                        <p class="text-sm text-gray-600 dark:text-gray-300">Nhóm "unknown" (chưa từng liên hệ) chiếm số
+                            lượng lớn nhất và vẫn là cơ hội lớn để khai thác.</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                        data-aos="fade-left">
+                        <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Campaign (Số lần gọi) vs
+                            Conversion Rate</h3>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="campaignChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="p-6 rounded-2xl glass hover:shadow-lg transition-shadow dark:border-dark-border"
+                        data-aos="fade-left" data-aos-delay="100">
+                        <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Poutcome (Kết quả lần
+                            trước) Success Rate</h3>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="poutcomeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. CÂU 3 — CUSTOMER SEGMENTATION -->
+    <section id="segments"
+        class="py-20 bg-gray-50 dark:bg-dark-bg relative overflow-hidden transition-colors duration-300">
+        <!-- Abstract shape -->
+        <div class="absolute -right-40 top-40 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl z-0"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <div
+                    class="inline-block mb-3 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-xs font-bold uppercase tracking-wider">
+                    K-Means AI</div>
+                <h2
+                    class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
+                    AI Customer Segmentation</h2>
+                <p class="mt-4 text-gray-500 dark:text-gray-400">Khách hàng được chia thành 4 cụm dựa trên Age, Balance,
+                    Duration, Campaign, Previous.</p>
+            </div>
+
+            <!-- Clusters Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- Cluster A -->
+                <div class="p-6 rounded-2xl glass border-t-4 border-t-pink-500 hover:-translate-y-2 transition-transform duration-300 dark:border-dark-border border-b border-l border-r"
+                    data-aos="fade-up" data-aos-delay="0">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Cluster A</h3>
+                        <span class="px-2 py-1 bg-pink-100 text-pink-600 text-xs rounded-full font-semibold">Young
+                            Pros</span>
+                    </div>
+                    <ul class="text-sm space-y-2 text-gray-600 dark:text-gray-400">
+                        <li class="flex justify-between"><span>Age:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">~31.2</strong></li>
+                        <li class="flex justify-between"><span>Balance:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">$1,200</strong></li>
+                        <li class="flex justify-between"><span>Conv %:</span> <strong
+                                class="text-green-500">18%</strong></li>
+                        <li class="flex justify-between"><span>Opportunity:</span> <strong
+                                class="text-yellow-500">Medium</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Cluster B (Target) -->
+                <div class="p-6 rounded-2xl bg-gradient-to-b from-primary-50 to-white dark:from-primary-900/20 dark:to-dark-card border border-primary-200 dark:border-primary-800 shadow-[0_0_20px_rgba(59,130,246,0.2)] hover:-translate-y-2 transition-transform duration-300 transform scale-105"
+                    data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute -top-3 -right-3 text-2xl text-yellow-500 animate-bounce">⭐</div>
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-primary-600 dark:text-primary-400">Cluster B</h3>
+                        <span
+                            class="px-2 py-1 bg-primary-100 text-primary-600 text-xs rounded-full font-semibold">Investors</span>
+                    </div>
+                    <ul class="text-sm space-y-2 text-gray-600 dark:text-gray-400">
+                        <li class="flex justify-between"><span>Age:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">~42.5</strong></li>
+                        <li class="flex justify-between"><span>Balance:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">$4,500+</strong></li>
+                        <li class="flex justify-between"><span>Conv %:</span> <strong
+                                class="text-green-500">32%</strong></li>
+                        <li class="flex justify-between"><span>Opportunity:</span> <strong
+                                class="text-green-500">High</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Cluster C -->
+                <div class="p-6 rounded-2xl glass border-t-4 border-t-emerald-500 hover:-translate-y-2 transition-transform duration-300 dark:border-dark-border border-b border-l border-r"
+                    data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Cluster C</h3>
+                        <span
+                            class="px-2 py-1 bg-emerald-100 text-emerald-600 text-xs rounded-full font-semibold">Retired
+                            Stable</span>
+                    </div>
+                    <ul class="text-sm space-y-2 text-gray-600 dark:text-gray-400">
+                        <li class="flex justify-between"><span>Age:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">~65.8</strong></li>
+                        <li class="flex justify-between"><span>Balance:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">$3,100</strong></li>
+                        <li class="flex justify-between"><span>Conv %:</span> <strong
+                                class="text-green-500">45%</strong></li>
+                        <li class="flex justify-between"><span>Opportunity:</span> <strong
+                                class="text-green-500">High</strong></li>
+                    </ul>
+                </div>
+
+                <!-- Cluster D -->
+                <div class="p-6 rounded-2xl glass border-t-4 border-t-gray-500 hover:-translate-y-2 transition-transform duration-300 dark:border-dark-border border-b border-l border-r"
+                    data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Cluster D</h3>
+                        <span class="px-2 py-1 bg-gray-200 text-gray-600 text-xs rounded-full font-semibold">Low
+                            Engage</span>
+                    </div>
+                    <ul class="text-sm space-y-2 text-gray-600 dark:text-gray-400">
+                        <li class="flex justify-between"><span>Age:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">~38.1</strong></li>
+                        <li class="flex justify-between"><span>Balance:</span> <strong
+                                class="text-gray-900 dark:text-gray-200">$500</strong></li>
+                        <li class="flex justify-between"><span>Conv %:</span> <strong class="text-red-500">4%</strong>
+                        </li>
+                        <li class="flex justify-between"><span>Opportunity:</span> <strong
+                                class="text-red-500">Low</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Scatter Chart -->
+            <div class="p-6 rounded-2xl glass w-full dark:border-dark-border" data-aos="zoom-in">
+                <h3 class="text-lg font-semibold mb-4 text-gray-800 dark:text-gray-200">Segment Distribution (Age vs
+                    Balance)</h3>
+                <div class="chart-container" style="height: 400px;">
+                    <canvas id="scatterChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. CÂU 4 — MARKETING MANAGER DECISION CENTER -->
+    <section class="py-20 bg-gradient-to-r from-gray-900 to-indigo-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10">
+        </div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center" data-aos="zoom-in">
+            <h2 class="text-3xl md:text-5xl font-extrabold mb-6">Nên Tập Trung Nhóm Nào?</h2>
+
+            <div class="bg-white/10 backdrop-blur-md rounded-3xl p-8 md:p-12 border border-white/20 shadow-2xl">
+                <div
+                    class="w-20 h-20 mx-auto bg-green-500 rounded-full flex items-center justify-center text-4xl mb-6 shadow-[0_0_30px_rgba(34,197,94,0.5)]">
+                    🎯
+                </div>
+                <h3 class="text-3xl font-bold mb-4 text-green-400">Focus Cluster B & C</h3>
+                <p class="text-xl font-medium mb-8">High Balance Investors & Retired Clients</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-8">
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-400 mt-1 mr-3"></i>
+                        <p class="text-gray-200"><strong>Balance cao:</strong> Khả năng mở gửi tiết kiệm kì hạn lớn.</p>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-400 mt-1 mr-3"></i>
+                        <p class="text-gray-200"><strong>Tỷ lệ chuyển đổi cao:</strong> 32% - 45% (vượt trội so với 11%
+                            TB).</p>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-400 mt-1 mr-3"></i>
+                        <p class="text-gray-200"><strong>Chi phí tối ưu:</strong> Tỷ lệ chốt cao giúp tiết kiệm thời
+                            gian gọi telesale.</p>
+                    </div>
+                    <div class="flex items-start">
+                        <i class="fas fa-check-circle text-green-400 mt-1 mr-3"></i>
+                        <p class="text-gray-200"><strong>Lifetime value:</strong> Lợi nhuận dài hạn sinh lời cao nhất
+                            cho ngân hàng.</p>
+                    </div>
+                </div>
+
+                <button
+                    class="bg-gradient-to-r from-green-400 to-emerald-600 hover:from-green-500 hover:to-emerald-700 text-white font-bold py-4 px-10 rounded-full text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all">
+                    Launch Target Campaign <i class="fas fa-rocket ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. LIVE DASHBOARD SECTION (Data Table) -->
+    <section class="py-20 bg-white dark:bg-gray-900 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8" data-aos="fade-up">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Khách Hàng Real-time</h2>
+                <div class="mt-4 md:mt-0 relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search by job, age..."
+                        class="pl-10 pr-4 py-2 border border-gray-200 dark:border-dark-border rounded-lg bg-gray-50 dark:bg-dark-card text-gray-700 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 w-full md:w-64">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-gray-200 dark:border-dark-border" data-aos="fade-up"
+                data-aos-delay="100">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-dark-border">
+                    <thead class="bg-gray-50 dark:bg-dark-card">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Age</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Job</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Balance ($)</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Duration (s)</th>
+                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Deposit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"
+                        class="bg-white dark:bg-dark-bg divide-y divide-gray-200 dark:divide-dark-border">
+                        <!-- JS sẽ render dòng -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. FOOTER -->
+    <footer class="bg-gray-900 dark:bg-black text-gray-400 py-12 text-center">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <div
+                    class="w-8 h-8 rounded bg-gradient-to-br from-primary-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                    B
+                </div>
+                <span class="font-bold text-xl text-white">Bank<span class="text-primary-500">Intel</span></span>
+            </div>
+            <p class="mb-4">Made By Trần Thành Trương</p>
+            <div class="flex justify-center space-x-4 mb-8">
+                <a href="#" class="hover:text-white transition-colors"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="hover:text-white transition-colors"><i class="fab fa-github"></i></a>
+                <a href="#" class="hover:text-white transition-colors"><i class="fab fa-linkedin"></i></a>
+            </div>
+            <p class="text-sm">&copy; 2026 Bank Marketing Intelligence. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Dark Mode Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        // Cài đặt mặc định là light, nhưng hỗ trợ hệ thống
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeIcon.classList.replace('fa-moon', 'fa-sun');
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+                updateChartsTheme('dark');
+            } else {
+                localStorage.theme = 'light';
+                themeIcon.classList.replace('fa-sun', 'fa-moon');
+                updateChartsTheme('light');
+            }
+        });
+
+        // 2. Navbar blur on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 10) {
+                nav.classList.add('shadow-sm');
+            } else {
+                nav.classList.remove('shadow-sm');
+            }
+        });
+
+        // 3. Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const speed = 100; // Thay đổi tốc độ nếu muốn
+
+        const animateCounters = () => {
+            counters.forEach(counter => {
+                const updateCount = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText.replace('%', '');
+
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        // Làm tròn tuỳ theo số nguyên hay số thập phân
+                        if (target % 1 !== 0) {
+                            counter.innerText = (count + inc).toFixed(1);
+                        } else {
+                            counter.innerText = Math.ceil(count + inc);
+                        }
+                        setTimeout(updateCount, 20);
+                    } else {
+                        counter.innerText = target;
+                    }
+                };
+                updateCount();
+            });
+        }
+
+        // Kích hoạt khi scroll tới section
+        let counterActivated = false;
+        window.addEventListener('scroll', () => {
+            const overview = document.getElementById('overview');
+            if (!counterActivated && window.scrollY + window.innerHeight > overview.offsetTop + 100) {
+                animateCounters();
+                counterActivated = true;
+            }
+        });
+
+        // 4. MOCK DATA FOR TABLE
+        const mockData = [
+            { age: 59, job: 'admin.', balance: 2343, duration: 1042, deposit: 'yes' },
+            { age: 56, job: 'admin.', balance: 45, duration: 1467, deposit: 'yes' },
+            { age: 41, job: 'technician', balance: 1270, duration: 1389, deposit: 'yes' },
+            { age: 55, job: 'services', balance: 2476, duration: 579, deposit: 'yes' },
+            { age: 54, job: 'admin.', balance: 184, duration: 673, deposit: 'yes' },
+            { age: 42, job: 'management', balance: 0, duration: 562, deposit: 'yes' },
+            { age: 56, job: 'management', balance: 830, duration: 1201, deposit: 'yes' },
+            { age: 39, job: 'blue-collar', balance: 24, duration: 246, deposit: 'no' },
+            { age: 44, job: 'entrepreneur', balance: -246, duration: 63, deposit: 'no' },
+            { age: 32, job: 'technician', balance: 450, duration: 172, deposit: 'no' },
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        const searchInput = document.getElementById('searchInput');
+
+        const renderTable = (data) => {
+            tableBody.innerHTML = '';
+            data.forEach(db => {
+                const depositClass = db.deposit === 'yes' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-400';
+                const row = `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">${db.age}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 capitalize">${db.job}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${db.balance > 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500'}">${db.balance}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">${db.duration}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${depositClass} uppercase">
+                                ${db.deposit}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                tableBody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        renderTable(mockData);
+
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = mockData.filter(item =>
+                item.job.toLowerCase().includes(val) ||
+                item.age.toString().includes(val) ||
+                item.deposit.toLowerCase().includes(val)
+            );
+            renderTable(filtered);
+        });
+
+        // 5. CHART.JS CONFIGURATION
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b';
+        Chart.defaults.plugins.tooltip.boxPadding = 4;
+        Chart.defaults.plugins.tooltip.usePointStyle = true;
+
+        const charts = [];
+
+        // Chart 1: Age Distribution (Bar)
+        const ctxAge = document.getElementById('ageChart').getContext('2d');
+        charts.push(new Chart(ctxAge, {
+            type: 'bar',
+            data: {
+                labels: ['18-30', '31-40', '41-50', '51-60', '60+'],
+                datasets: [
+                    {
+                        label: 'Deposit: Yes',
+                        data: [1200, 2500, 1800, 1500, 900],
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 4,
+                    },
+                    {
+                        label: 'Deposit: No',
+                        data: [2000, 4000, 3200, 2800, 500],
+                        backgroundColor: '#cbd5e1',
+                        borderRadius: 4,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 2: Balance Comparison (Simulated Boxplot with Bar/Error)
+        const ctxBalance = document.getElementById('balanceChart').getContext('2d');
+        charts.push(new Chart(ctxBalance, {
+            type: 'bar',
+            data: {
+                labels: ['Deposit: Yes', 'Deposit: No'],
+                datasets: [{
+                    label: 'Average Balance ($)',
+                    data: [1804, 1280],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderRadius: 8,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 3: Duration
+        const ctxDuration = document.getElementById('durationChart').getContext('2d');
+        charts.push(new Chart(ctxDuration, {
+            type: 'bar',
+            data: {
+                labels: ['Deposit: Yes', 'Deposit: No'],
+                datasets: [{
+                    label: 'Avg Duration (s)',
+                    data: [537, 223],
+                    backgroundColor: ['#8b5cf6', '#9ca3af'],
+                    borderRadius: 8,
+                    barPercentage: 0.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 4: Job Conversion Rate (Horizontal Bar)
+        const ctxJob = document.getElementById('jobChart').getContext('2d');
+        charts.push(new Chart(ctxJob, {
+            type: 'bar',
+            data: {
+                labels: ['Student', 'Retired', 'Unemployed', 'Management', 'Admin', 'Blue-collar'],
+                datasets: [{
+                    label: 'Conversion Rate (%)',
+                    data: [28.6, 22.7, 15.5, 13.7, 12.2, 7.2],
+                    backgroundColor: '#eab308',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, max: 35, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    y: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 5: Campaign vs Conversion
+        const ctxCampaign = document.getElementById('campaignChart').getContext('2d');
+        charts.push(new Chart(ctxCampaign, {
+            type: 'line',
+            data: {
+                labels: ['1', '2', '3', '4', '5', '6', '7+'],
+                datasets: [{
+                    label: 'Tỷ lệ chuyển đổi (%)',
+                    data: [14.5, 11.2, 9.8, 6.5, 5.1, 4.0, 2.1],
+                    borderColor: '#f43f5e',
+                    backgroundColor: 'rgba(244, 63, 94, 0.2)',
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#f43f5e',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 6: Poutcome
+        const ctxPoutcome = document.getElementById('poutcomeChart').getContext('2d');
+        charts.push(new Chart(ctxPoutcome, {
+            type: 'bar',
+            data: {
+                labels: ['Success', 'Unknown', 'Other', 'Failure'],
+                datasets: [{
+                    label: 'Conversion Rate (%)',
+                    data: [64.7, 9.1, 15.2, 12.6],
+                    backgroundColor: ['#10b981', '#9ca3af', '#f59e0b', '#ef4444'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        }));
+
+        // Chart 7: Scatter (Segmentation)
+        const ctxScatter = document.getElementById('scatterChart').getContext('2d');
+        const generateScatterData = (count, ageMin, ageMax, balMin, balMax) => {
+            const data = [];
+            for (let i = 0; i < count; i++) {
+                data.push({
+                    x: Math.floor(Math.random() * (ageMax - ageMin)) + ageMin,
+                    y: Math.floor(Math.random() * (balMax - balMin)) + balMin
+                });
+            }
+            return data;
+        };
+
+        charts.push(new Chart(ctxScatter, {
+            type: 'scatter',
+            data: {
+                datasets: [
+                    { label: 'Cluster A (Young Pros)', data: generateScatterData(50, 20, 35, 0, 2000), backgroundColor: '#ec4899' },
+                    { label: 'Cluster B (Investors)', data: generateScatterData(40, 35, 55, 3000, 10000), backgroundColor: '#3b82f6', pointRadius: 6 },
+                    { label: 'Cluster C (Retired)', data: generateScatterData(30, 60, 85, 1000, 5000), backgroundColor: '#10b981' },
+                    { label: 'Cluster D (Low Engage)', data: generateScatterData(60, 25, 60, -500, 1000), backgroundColor: '#9ca3af' },
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { title: { display: true, text: 'Age' }, grid: { color: 'rgba(156, 163, 175, 0.1)' } },
+                    y: { title: { display: true, text: 'Balance ($)' }, grid: { color: 'rgba(156, 163, 175, 0.1)' } }
+                }
+            }
+        }));
+
+        function updateChartsTheme(theme) {
+            const color = theme === 'dark' ? '#94a3b8' : '#64748b';
+            const gridColor = theme === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)';
+            Chart.defaults.color = color;
+            charts.forEach(chart => {
+                if (chart.options.scales.x && chart.options.scales.x.grid) {
+                    chart.options.scales.x.grid.color = gridColor;
+                }
+                if (chart.options.scales.y && chart.options.scales.y.grid) {
+                    chart.options.scales.y.grid.color = gridColor;
+                }
+                chart.update();
+            });
+        }
+    </script>
+
+    <!-- AOS Initialization -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50,
+        });
+    </script>
+</body>
+
+</html>
